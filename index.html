@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ManagerX - Gestion de projets</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigation principale">
+        <div class="brand">
+          <span class="brand-mark">MX</span>
+          <div>
+            <strong>ManagerX</strong>
+            <span>Gestion projet</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Sections">
+          <button class="nav-item active" data-view="overview" type="button">
+            <span class="icon">⌂</span>
+            Vue globale
+          </button>
+          <button class="nav-item" data-view="projects" type="button">
+            <span class="icon">▦</span>
+            Projets
+          </button>
+          <button class="nav-item" data-view="tasks" type="button">
+            <span class="icon">□</span>
+            Tâches
+          </button>
+          <button class="nav-item" data-view="gantt" type="button">
+            <span class="icon">▥</span>
+            Gantt
+          </button>
+          <button class="nav-item" data-view="people" type="button">
+            <span class="icon">◉</span>
+            Gens
+          </button>
+          <button class="nav-item" data-view="cats" type="button">
+            <span class="icon">MX</span>
+            Chats
+          </button>
+        </nav>
+
+        <section class="sidebar-panel" aria-label="Espace actif">
+          <span class="eyebrow">Espace actif</span>
+          <strong>Lancement produit</strong>
+          <p>3 projets, 18 tâches, 7 personnes</p>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">Vendredi 29 mai</span>
+            <h1>Studio Artefact</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search">
+              <span>⌕</span>
+              <input id="searchInput" type="search" placeholder="Rechercher projet, tâche ou sous-tâche" />
+            </label>
+            <button class="primary-action" id="openTaskForm" type="button">
+              <span>＋</span>
+              Nouvelle tâche
+            </button>
+            <button class="secondary-action" id="openProjectForm" type="button">
+              <span>＋</span>
+              Nouveau projet
+            </button>
+          </div>
+        </header>
+
+        <section class="view active" id="overview" aria-label="Vue globale">
+          <div class="metrics-grid">
+            <article class="metric">
+              <span>Tâches ouvertes</span>
+              <strong id="openTaskCount">0</strong>
+              <small>à prioriser cette semaine</small>
+            </article>
+            <article class="metric">
+              <span>Projets</span>
+              <strong id="projectCount">0</strong>
+              <small>dans le portefeuille</small>
+            </article>
+            <article class="metric">
+              <span>À risque</span>
+              <strong>4</strong>
+              <small>bloquées ou en retard</small>
+            </article>
+            <article class="metric">
+              <span>Capacité équipe</span>
+              <strong>78%</strong>
+              <small>charge planifiée</small>
+            </article>
+            <article class="metric">
+              <span>Livrables</span>
+              <strong>6</strong>
+              <small>avant le 15 juin</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel projects-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Portefeuille</span>
+                  <h2>Projets actifs</h2>
+                </div>
+                <button class="ghost-button" type="button">Voir tout</button>
+              </div>
+              <div class="project-list" id="projectList"></div>
+            </section>
+
+            <section class="panel">
+              <div class="section-heading">
+                <div>
+                  <span class="eyebrow">Aujourd'hui</span>
+                  <h2>Priorités</h2>
+                </div>
+              </div>
+              <div class="priority-list" id="priorityList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="projects" aria-label="Projets">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Portefeuille</span>
+              <h2>Projets, tâches et sous-tâches</h2>
+            </div>
+          </div>
+          <div class="project-detail-list" id="projectDetailList"></div>
+        </section>
+
+        <section class="view" id="tasks" aria-label="Tâches">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Kanban</span>
+              <h2>Tâches et sous-tâches</h2>
+            </div>
+            <div class="segmented" aria-label="Filtrer les tâches">
+              <button class="segment active" data-filter="Toutes" type="button">Toutes</button>
+              <button class="segment" data-filter="À faire" type="button">À faire</button>
+              <button class="segment" data-filter="En cours" type="button">En cours</button>
+              <button class="segment" data-filter="Bloquée" type="button">Bloquée</button>
+            </div>
+          </div>
+          <div class="task-board" id="taskBoard"></div>
+        </section>
+
+        <section class="view" id="gantt" aria-label="Gantt">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Calendrier</span>
+              <h2>Plan Gantt</h2>
+            </div>
+            <div class="gantt-summary" id="ganttSummary"></div>
+          </div>
+          <div class="gantt-panel">
+            <div class="gantt-grid" id="ganttGrid"></div>
+          </div>
+        </section>
+
+        <section class="view" id="people" aria-label="Gens">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Équipe</span>
+              <h2>Personnes et responsabilités</h2>
+            </div>
+          </div>
+          <form class="people-form" id="peopleForm" aria-label="Ajouter une personne">
+            <input name="name" required placeholder="Nom" />
+            <input name="role" required placeholder="Role" />
+            <input name="capacity" type="number" min="0" max="100" value="70" aria-label="Capacite" />
+            <button class="primary-action" type="submit">Ajouter</button>
+          </form>
+          <div class="people-grid" id="peopleGrid"></div>
+        </section>
+
+        <section class="view" id="cats" aria-label="Chats">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Pause</span>
+              <h2>Photo de chat aleatoire</h2>
+            </div>
+            <button class="primary-action" id="newCatButton" type="button">Nouveau chat</button>
+          </div>
+          <div class="cat-panel">
+            <img id="catImage" alt="Photo de chat aleatoire" />
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <div class="modal" id="taskModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <form class="task-form" id="taskForm" aria-label="Créer une tâche">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Création</span>
+            <h2>Nouvelle tâche</h2>
+          </div>
+          <button class="icon-button" data-close-modal type="button" aria-label="Fermer">×</button>
+        </div>
+
+        <label>
+          Titre
+          <input name="title" required placeholder="Ex: Valider le plan média" />
+        </label>
+        <label>
+          Projet
+          <select name="project"></select>
+        </label>
+        <div class="form-row">
+          <label>
+            Responsable
+            <select name="owner">
+              <option>Amélie</option>
+              <option>Karim</option>
+              <option>Loïc</option>
+              <option>Nadia</option>
+            </select>
+          </label>
+          <label>
+            Échéance
+            <input name="due" type="date" value="2026-06-05" />
+          </label>
+        </div>
+        <label>
+          Sous-tâches
+          <textarea name="subtasks" rows="4" placeholder="Une sous-tâche par ligne"></textarea>
+        </label>
+        <button class="primary-action wide" type="submit">Ajouter au tableau</button>
+      </form>
+    </div>
+
+    <div class="modal" id="projectModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-project-modal></div>
+      <form class="task-form" id="projectForm" aria-label="Créer un projet">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Création</span>
+            <h2>Nouveau projet</h2>
+          </div>
+          <button class="icon-button" data-close-project-modal type="button" aria-label="Fermer">×</button>
+        </div>
+
+        <label>
+          Nom du projet
+          <input name="name" required placeholder="Ex: Déploiement client" />
+        </label>
+        <div class="form-row">
+          <label>
+            Responsable
+            <select name="owner">
+              <option>Amélie</option>
+              <option>Karim</option>
+              <option>Loïc</option>
+              <option>Nadia</option>
+            </select>
+          </label>
+          <label>
+            Statut
+            <select name="status">
+              <option>En cours</option>
+              <option>En attente</option>
+              <option>Terminé</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Échéance
+            <input name="due" type="date" value="2026-06-20" />
+          </label>
+          <label>
+            Couleur
+            <input name="color" type="color" value="#2563eb" />
+          </label>
+        </div>
+        <label>
+          Note
+          <textarea name="health" rows="3" placeholder="Résumé, risque ou objectif du projet"></textarea>
+        </label>
+        <button class="primary-action wide" type="submit">Créer le projet</button>
+      </form>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
